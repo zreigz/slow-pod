@@ -1,0 +1,24 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: delayed-start-deployment
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: delayed-start
+  template:
+    metadata:
+      labels:
+        app: delayed-start
+    spec:
+      initContainers:
+        - name: wait-1m
+          image: busybox:1.36
+          command: ["sh", "-c", "echo 'Delaying pod start for 60s...'; sleep 60"]
+      containers:
+        - name: app
+          image: nginx:1.25
+          ports:
+            - containerPort: 80
